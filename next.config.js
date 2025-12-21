@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",
+  output: "export", // already static export
+  images: {
+    unoptimized: true, // disables default loader
+  },
 };
-
-module.exports = nextConfig;
