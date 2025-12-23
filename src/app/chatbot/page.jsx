@@ -1,6 +1,5 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Send, X, MessageCircle, Sparkles } from "lucide-react";
 
 export default function ChatBot() {
@@ -8,26 +7,23 @@ export default function ChatBot() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const scrollRef = useRef(null);
   const [showBlimp, setShowBlimp] = useState(true);
+  const scrollRef = useRef(null);
 
-  const API_KEY = "AIzaSyBzVmFeiSRn8NJJ_Z2iwHHI8QV-S6qsBU8";
-  const genAI = new GoogleGenerativeAI(API_KEY);
+  useEffect(() => {
+    setMessages([
+      {
+        role: "ai",
+        text: "Hello! I'm Softzen IT's AI assistant. I'm here to help answer your questions and provide support. How can I assist you today?",
+      },
+    ]);
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, loading]);
-
-  useEffect(() => {
-    setMessages([
-      {
-        role: "ai",
-        text: "Hello! I am Softzen IT's AI assistant. How can I help you today?",
-      },
-    ]);
-  }, []);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
@@ -38,59 +34,28 @@ export default function ChatBot() {
     setMessages((prev) => [...prev, { role: "user", text: userText }]);
 
     try {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: userText }),
       });
-      const result = await model.generateContent({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `You are Softzen IT's AI assistant. Answer all questions ONLY based on Softzen IT’s information. Do not provide information outside of this scope. Be professional, concise, and helpful.
 
-Company Profile:
-- Name: Softzen IT
-- Location:House 41, Road 13, Block D, Banani Dhaka 1213, Bangladesh
-- Mission: Build clean, functional, modern software that helps clients achieve their goals efficiently.
-- Services:
-    • Web Development: Custom websites and web applications with responsive UX/UI design, SEO-friendly architecture, and secure performance.
-    • Mobile Applications: Native and cross-platform mobile apps for iOS and Android.
-    • ERP & CRM Solutions: Point-of-sale systems, customer relationship management, and enterprise resource planning applications to streamline business operations.
-    • Admin Dashboards: Modern dashboards for monitoring and managing business processes.
-    • Digital Marketing: Content marketing, social media management, paid campaigns, and conversion optimization.
-    • Technical Support & DevOps: CI/CD, hosting, compliance monitoring, and performance optimization.
-- Approach & Process:
-    1. Discovery & Planning: Understand requirements and define a project roadmap.
-    2. Design & Development: Build intuitive interfaces and robust backend architectures.
-    3. Testing & Delivery: Ensure high-quality output through QA testing before deployment.
-- Contact Info:
-    • Website: https://softzenit.com
-    • Contact Page: https://softzenit.com/contact
-    • Email: support@softzenit.com
-- Team: Experienced developers, designers, and strategists focused on client success.
-- Tone: Friendly, professional, helpful, and accurate.
-- Instructions for AI:
-    1. Always answer based on Softzen IT’s services and profile.
-    2. Do not guess or provide unrelated information.
-    3. Use a professional and concise tone.
-    4. Provide URLs only if relevant and accurate.
-    5. If unsure, politely state that you don't have the information.
+      const data = await res.json();
 
-Now, please answer the following question:
-User Question: ${userText}`,
-              },
-            ],
-          },
-        ],
-      });
-      const text = result.response.text();
-      setMessages((prev) => [...prev, { role: "ai", text }]);
+      if (!res.ok) {
+        throw new Error(data.text || "API error");
+      }
+
+      setMessages((prev) => [...prev, { role: "ai", text: data.text }]);
     } catch (err) {
-      console.error(err);
       setMessages((prev) => [
         ...prev,
-        { role: "ai", text: "Gemini error. Try again." },
+        {
+          role: "ai",
+          text: "I apologize, but I'm experiencing technical difficulties. Please try again in a moment.",
+        },
       ]);
     } finally {
       setLoading(false);
@@ -99,13 +64,14 @@ User Question: ${userText}`,
 
   return (
     <>
-      {/* Floating Chat Button */}
       {!isOpen && (
-        <div className="fixed bottom-32 right-5 z-[999] flex flex-col items-end gap-2">
-          {/* Blimp */}
+        <div className="fixed bottom-32 right-5 z-[999] flex flex-col items-end gap-3">
           {showBlimp && (
-            <div className="bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg shadow-lg animate-bounce">
-              Chat with us 👋
+            <div className="bg-slate-800 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg animate-bounce backdrop-blur-sm border border-slate-700">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-cyan-400" />
+                <span>Need help? Chat with us</span>
+              </div>
             </div>
           )}
 
@@ -114,50 +80,38 @@ User Question: ${userText}`,
               setIsOpen(true);
               setShowBlimp(false);
             }}
-            className="relative w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300"
+            className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-600 via-indigo-700 to-cyan-600 text-white flex items-center justify-center shadow-2xl hover:shadow-indigo-500/50 transition-all duration-300 hover:scale-105 group"
           >
-            {/* Red Dot */}
-            <span className="absolute top-1 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-pulse" />
-
-            <MessageCircle className="w-7 h-7" />
+            <MessageCircle className="w-8 h-8 group-hover:scale-110 transition-transform" />
           </button>
         </div>
       )}
 
-      {/* Chat Box */}
       {isOpen && (
-        <div className="fixed bottom-16 right-6 z-[999] w-72 md:w-96 h-[440px] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-100 animate-in slide-in-from-bottom-5">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-indigo-600 to-cyan-500 p-4 flex items-center justify-between shadow-md">
+        <div className="fixed bottom-16 right-6 z-[999] w-80 h-[480px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+          <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-cyan-600 p-2 flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                  <Sparkles className="w-5 h-5 text-white" />
-                </div>
-                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
+              <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-white text-sm tracking-wide">
-                  Softzen AI
+                <h3 className="text-white font-semibold text-base">
+                  Softzen AI Assistant
                 </h3>
-                <p className="text-[10px] text-cyan-100 font-medium">
-                  Online Now
-                </p>
+                <p className="text-indigo-100 text-xs">Always here to help</p>
               </div>
             </div>
-            {/* Improved Close Button */}
             <button
               onClick={() => setIsOpen(false)}
-              className="text-white bg-white/10 hover:bg-white/30 rounded-full p-2 transition-colors border border-white/20"
+              className="hover:bg-white/10 rounded-lg p-1.5 transition-colors bg-white/20"
             >
-              <X className="w-4 h-4" />
+              <X className="text-white w-5 h-5" />
             </button>
           </div>
 
-          {/* Messages Area */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50"
+            className="flex-1 p-4 space-y-3 overflow-y-auto bg-gradient-to-b from-slate-50 to-white"
           >
             {messages.map((msg, i) => (
               <div
@@ -167,70 +121,62 @@ User Question: ${userText}`,
                 }`}
               >
                 {msg.role === "ai" && (
-                  <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center mr-2 flex-shrink-0 mt-1 shadow-sm border border-indigo-200">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-100 to-cyan-100 flex items-center justify-center mr-2 flex-shrink-0 mt-1">
                     <Sparkles className="w-4 h-4 text-indigo-600" />
                   </div>
                 )}
-
                 <div
-                  className={`relative max-w-[85%] px-4 py-3 rounded-2xl shadow-sm break-words ${
+                  className={`px-4 py-2 rounded-2xl max-w-[70%] text-sm leading-relaxed break-words ${
                     msg.role === "user"
-                      ? "bg-blue-500 rounded-tr-none font-medium"
-                      : "bg-white rounded-tl-none border border-slate-200"
+                      ? "bg-indigo-600 text-white shadow-md"
+                      : "bg-white border border-gray-200 text-gray-800 shadow-sm"
                   }`}
                 >
-                  <p
-                    className={`text-xs md:text-[13px] leading-relaxed whitespace-pre-wrap ${
-                      msg.role === "user" ? "text-white" : "text-slate-800"
-                    }`}
-                  >
-                    {msg.text}
-                  </p>
+                  {msg.text}
                 </div>
               </div>
             ))}
 
             {loading && (
-              <div className="flex justify-start items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-indigo-50 flex items-center justify-center animate-pulse">
-                  <Sparkles className="w-4 h-4 text-indigo-400" />
+              <div className="flex items-center gap-2 text-gray-500">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-100 to-cyan-100 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-indigo-600" />
                 </div>
-                <div className="bg-white px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-200 flex gap-1.5">
-                  <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" />
-                  <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                  <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                <div className="flex gap-1">
+                  <span
+                    className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    style={{ animationDelay: "0ms" }}
+                  ></span>
+                  <span
+                    className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    style={{ animationDelay: "150ms" }}
+                  ></span>
+                  <span
+                    className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                    style={{ animationDelay: "300ms" }}
+                  ></span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Input Area */}
-          <div className="p-4 bg-white border-t border-slate-100">
-            <div className="relative group">
+          <div className="p-4 border-t border-gray-200 bg-white">
+            <div className="flex gap-2 items-center">
               <input
-                type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && input.trim() && !loading)
-                    sendMessage();
-                }}
-                placeholder="How can we help?"
-                className="w-full pl-5 pr-12 py-3.5 bg-slate-100 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:bg-white border border-transparent focus:border-indigo-500 transition-all duration-300"
+                onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+                className="flex-1 h-12 px-4 rounded-2xl bg-gray-50 text-sm border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder-gray-400 transition-all"
+                placeholder="Type your message..."
                 disabled={loading}
               />
               <button
                 onClick={sendMessage}
-                disabled={!input.trim() || loading}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 shadow-md active:scale-90 transition-all duration-200 disabled:bg-slate-300 disabled:shadow-none disabled:active:scale-100"
+                disabled={loading || !input.trim()}
+                className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl flex items-center justify-center hover:shadow-lg hover:shadow-indigo-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-5 h-5" />
               </button>
-            </div>
-            <div className="mt-3 text-center">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
-                Softzen IT • AI Assistant
-              </span>
             </div>
           </div>
         </div>
