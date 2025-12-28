@@ -1,3 +1,4 @@
+import Head from "next/head";
 import AboutAreaOne from "@/components/AboutAreaOne";
 import BannerFive from "@/components/BannerFive";
 import CaseStudyAreaOne from "@/components/CaseStudyAreaOne";
@@ -7,55 +8,47 @@ import ServiceAreaFour from "@/components/ServiceAreaFour";
 import WorkingProcessSection from "@/components/WorkingProcessSection";
 
 export const metadata = {
-  title: "Home || Softzen IT ",
-  description: "Green Wings Smart IT Solutions and Technology Services",
+  title: "Home || Softzen IT",
+  description:
+    "Green Wings Smart IT Solutions and Technology Services empowering businesses with digital transformation.",
 };
 
-const page = () => {
+const HomePage = () => {
   return (
-    <div>
-      {/* Navigation Bar */}
+    <>
+      <Head>
+        <title>{metadata.title}</title>
+        <meta name="description" content={metadata.description} />
+        <meta property="og:title" content={metadata.title} />
+        <meta property="og:description" content={metadata.description} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Head>
 
-      {/* Banner One */}
-      <BannerFive />
+      <main>
+        {/* Banner Section */}
+        <BannerFive />
 
-      {/* About Area One */}
+        {/* Service Section */}
+        <ServiceAreaFour />
 
-      {/* Service Area One */}
-      <ServiceAreaFour />
+        {/* Case Study Section */}
+        <CaseStudyAreaOne />
 
-      {/* FAQ Area One */}
-      {/* <FaqAreaTwo /> */}
+        {/* Partners Section */}
+        <Partner />
 
-      {/* Case Study Area One */}
-      <CaseStudyAreaOne />
-      <Partner />
+        {/* Projects Section */}
+        <ProjectAreaOne />
 
-      {/* Team Area One */}
-      {/* <LatestServicesSection /> */}
+        {/* Working Process Section */}
+        <WorkingProcessSection />
 
-      <ProjectAreaOne />
-      <WorkingProcessSection />
-      <AboutAreaOne />
-
-      {/* Counter Area One */}
-      {/* <CounterAreaOne /> */}
-
-      {/* Contact Area One */}
-      {/* <ContactAreaOne /> */}
-
-      {/* Work Process One */}
-      {/* <WorkProcessOne /> */}
-
-      {/* Pricing Area One */}
-      {/* <PricingAreaOne /> */}
-
-      {/* Blog Area One */}
-      {/* <BlogAreaOne /> */}
-
-      {/* Footer One */}
-    </div>
+        {/* About Section */}
+        <AboutAreaOne />
+      </main>
+    </>
   );
 };
 
-export default page;
+export default HomePage;

@@ -1,8 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  trailingSlash: true,
+  trailingSlash: true, // optional, route শেষে slash রাখে
+  output: "export", // static export enable
   images: {
-    unoptimized: true,
+    unoptimized: true, // image optimization skip
   },
 };
 
