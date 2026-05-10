@@ -197,7 +197,6 @@ const FooterOne = () => {
           </div>
         </div>
       </footer>
-      {/* ================== Footer One  end ==================*/}
     </>
   );
 };
